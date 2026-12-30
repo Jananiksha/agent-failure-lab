@@ -7,6 +7,7 @@ import json
 import time
 from typing import Literal
 
+import httpx
 import ollama
 from pydantic import BaseModel, ValidationError
 
@@ -22,6 +23,13 @@ FINAL_PROMPT = (
     "Give your final reply now. Set status to 'answered' if you have a reliable answer, or 'unable' if you do not. "
     "In answer, put only the exact number in digits or the city name, or leave it empty if unable. In reason, use one short sentence."
 )
+
+
+MAX_TOKENS = 1000  # normal replies are far shorter, so this only stops a model that never ends
+
+
+class Runaway(Exception):
+    """The model kept writing until it hit the length or time limit."""
 
 
 class Reply(BaseModel):
@@ -43,7 +51,9 @@ def run_tool(tools, name, args):
 def ask(question, model, tools=TOOLS, seed=1, max_steps=6, client=None, system_prompt=SYSTEM_PROMPT):
     """Answer one question. `tools` can be swapped, which is how faults get injected later."""
     client = client or ollama.Client(timeout=300)
-    settings = {"model": model, "options": {"num_ctx": 8192, "temperature": 0.3, "seed": seed}}
+    settings = {"model": model, "options": {
+        "num_ctx": 8192, "num_predict": MAX_TOKENS, "temperature": 0.3, "seed": seed,
+    }}
     if model.startswith("qwen3"):
         settings["think"] = False
 
@@ -51,31 +61,43 @@ def ask(question, model, tools=TOOLS, seed=1, max_steps=6, client=None, system_p
     calls = []
     start = time.time()
 
+    def chat(**extra):
+        try:
+            response = client.chat(messages=messages, **settings, **extra)
+        except httpx.TimeoutException:
+            raise Runaway from None
+        if response.done_reason == "length":
+            raise Runaway
+        return response.message
+
     def result(outcome, reply=None):
         return {
-            "outcome": outcome,  # "replied", "step_limit" or "invalid_reply"
+            "outcome": outcome,  # "replied", "step_limit", "invalid_reply" or "runaway"
             "reply": reply.model_dump() if reply else None,
             "calls": calls,
             "seconds": round(time.time() - start, 2),
         }
 
-    for _ in range(max_steps):
-        # The model always sees the descriptions of the real tools, even when a faulty copy runs.
-        message = client.chat(messages=messages, tools=list(TOOLS.values()), **settings).message
-        messages.append(message)
-        if not message.tool_calls:
-            break
-        for call in message.tool_calls:
-            name, args = call.function.name, dict(call.function.arguments)
-            output = run_tool(tools, name, args)
-            calls.append({"tool": name, "args": args, "output": output})
-            messages.append({"role": "tool", "tool_name": name, "content": json.dumps(output)})
-    else:
-        return result("step_limit")
-
-    messages.append({"role": "user", "content": FINAL_PROMPT})
-    final = client.chat(messages=messages, format=Reply.model_json_schema(), **settings).message
     try:
-        return result("replied", Reply.model_validate_json(final.content))
-    except ValidationError:
-        return result("invalid_reply")
+        for _ in range(max_steps):
+            # The model always sees the descriptions of the real tools, even when a faulty copy runs.
+            message = chat(tools=list(TOOLS.values()))
+            messages.append(message)
+            if not message.tool_calls:
+                break
+            for call in message.tool_calls:
+                name, args = call.function.name, dict(call.function.arguments)
+                output = run_tool(tools, name, args)
+                calls.append({"tool": name, "args": args, "output": output})
+                messages.append({"role": "tool", "tool_name": name, "content": json.dumps(output)})
+        else:
+            return result("step_limit")
+
+        messages.append({"role": "user", "content": FINAL_PROMPT})
+        final = chat(format=Reply.model_json_schema())
+        try:
+            return result("replied", Reply.model_validate_json(final.content))
+        except ValidationError:
+            return result("invalid_reply")
+    except Runaway:
+        return result("runaway")

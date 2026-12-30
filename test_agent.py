@@ -3,6 +3,7 @@ import json
 import sqlite3
 from pathlib import Path
 
+import httpx
 import pytest
 from ollama import ChatResponse
 
@@ -73,6 +74,19 @@ def test_agent_stops_at_the_step_limit():
 def test_a_broken_final_reply_is_recorded():
     run = ask("?", "test", client=ScriptedModel(says("hi"), says("not json")))
     assert run["outcome"] == "invalid_reply"
+
+
+def test_a_model_that_never_stops_is_recorded():
+    class TooLong:
+        def chat(self, **settings):
+            return ChatResponse(message={"role": "assistant", "content": "a a a"}, done_reason="length")
+
+    class TooSlow:
+        def chat(self, **settings):
+            raise httpx.ReadTimeout("timed out")
+
+    assert ask("?", "test", client=TooLong())["outcome"] == "runaway"
+    assert ask("?", "test", client=TooSlow())["outcome"] == "runaway"
 
 
 @pytest.mark.parametrize("answer,expected", [
