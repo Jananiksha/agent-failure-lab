@@ -8,13 +8,14 @@ import sqlite3
 from shop_db import CATEGORIES, CITIES, DB_PATH, STATUSES
 
 ALLOWED = {"city": CITIES, "category": CATEGORIES, "status": STATUSES}
+NO_FILTER = {"", "null", "none", "all", "any"}  # words models write when they mean "no filter"
 
 
 def _query(select, city, category, status):
     """Run a SELECT with the chosen filters. Raises ValueError on a bad filter."""
     where, params = [], []
     for column, value in {"city": city, "category": category, "status": status}.items():
-        if not value:
+        if value is None or value.strip().lower() in NO_FILTER:
             continue
         match = [v for v in ALLOWED[column] if v.lower() == value.strip().lower()]
         if not match:
@@ -33,7 +34,7 @@ def _query(select, city, category, status):
 
 
 def search_orders(city: str | None = None, category: str | None = None, status: str | None = None) -> dict:
-    """List the orders that match the filters. Leave a filter out to include everything.
+    """List the matching orders with their order IDs and values. This is the only tool that gives order IDs. Leave a filter out to include everything.
 
     Args:
         city: Birmingham, Bristol, Leeds or Manchester
@@ -60,7 +61,7 @@ def count_orders(city: str | None = None, category: str | None = None, status: s
 
 
 def order_value(city: str | None = None, category: str | None = None, status: str | None = None) -> dict:
-    """Get the total, highest and lowest order value in pounds for the matching orders.
+    """Get the total, highest and lowest order value in pounds for the matching orders. It does not give order IDs.
 
     Args:
         city: Birmingham, Bristol, Leeds or Manchester

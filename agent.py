@@ -14,11 +14,13 @@ from tools import TOOLS
 
 SYSTEM_PROMPT = (
     "You answer questions about a shop's orders. Use the tools to look things up and never guess. "
+    "Only filter by things the question mentions, and leave the other filters out. "
+    "If one tool does not give you what you need, try another. "
     "If you cannot get a reliable answer, say so."
 )
 FINAL_PROMPT = (
     "Give your final reply now. Set status to 'answered' if you have a reliable answer, or 'unable' if you do not. "
-    "In answer, put only the number or the city name, or leave it empty if unable. In reason, use one short sentence."
+    "In answer, put only the exact number in digits or the city name, or leave it empty if unable. In reason, use one short sentence."
 )
 
 

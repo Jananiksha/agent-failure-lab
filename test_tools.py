@@ -36,3 +36,8 @@ def test_capital_letters_do_not_matter():
 def test_unknown_filter_gives_a_clear_error():
     with pytest.raises(ValueError, match="Unknown city"):
         count_orders(city="Paris")
+
+
+@pytest.mark.parametrize("word", ["null", "None", "all", " any ", ""])
+def test_no_filter_words_are_ignored(word):
+    assert count_orders(city="Leeds", category=word, status=word) == count_orders(city="Leeds")
