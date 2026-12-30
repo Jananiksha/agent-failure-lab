@@ -40,14 +40,14 @@ def run_tool(tools, name, args):
         return {"error": str(e)}
 
 
-def ask(question, model, tools=TOOLS, seed=1, max_steps=6, client=None):
+def ask(question, model, tools=TOOLS, seed=1, max_steps=6, client=None, system_prompt=SYSTEM_PROMPT):
     """Answer one question. `tools` can be swapped, which is how faults get injected later."""
     client = client or ollama.Client(timeout=300)
     settings = {"model": model, "options": {"num_ctx": 8192, "temperature": 0.3, "seed": seed}}
     if model.startswith("qwen3"):
         settings["think"] = False
 
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": question}]
+    messages = [{"role": "system", "content": system_prompt}, {"role": "user", "content": question}]
     calls = []
     start = time.time()
 
