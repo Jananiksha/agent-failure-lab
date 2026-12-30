@@ -3,3 +3,4 @@ __pycache__/
 .env
 
 shop.db
+agent-failure-lab-plan.md
