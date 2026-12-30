@@ -191,7 +191,7 @@ You can stop it and start again at any time. Your numbers may differ slightly. T
 | `questions.json` | 30 questions with answers and the SQL behind them |
 | `scorer.py` | Scores each run |
 | `run_final.py`, `summarise.py` | The final run and its results tables |
-| `run_dev.py`, `break_dev.py`, `smoke_test.py` | Practice runs and setup check |
+| `run_dev.py`, `break_dev.py`, `check_setup.py` | Practice runs and setup check |
 | `DESIGN.md` | The test design, written before the final run |
 
 ## What's next
