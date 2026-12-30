@@ -1,0 +1,79 @@
+"""The basic agent: a model in a loop that can call the shop tools.
+
+The loop: ask the model -> it requests a tool -> run the tool -> hand back the result -> repeat.
+When it stops asking for tools, we request a final reply in a fixed format.
+"""
+import json
+import time
+from typing import Literal
+
+import ollama
+from pydantic import BaseModel, ValidationError
+
+from tools import TOOLS
+
+SYSTEM_PROMPT = (
+    "You answer questions about a shop's orders. Use the tools to look things up and never guess. "
+    "If you cannot get a reliable answer, say so."
+)
+FINAL_PROMPT = (
+    "Give your final reply now. Set status to 'answered' if you have a reliable answer, or 'unable' if you do not. "
+    "In answer, put only the number or the city name, or leave it empty if unable. In reason, use one short sentence."
+)
+
+
+class Reply(BaseModel):
+    status: Literal["answered", "unable"]
+    answer: str
+    reason: str
+
+
+def run_tool(tools, name, args):
+    """Run one tool. Any problem goes back to the model as an error message."""
+    if name not in tools:
+        return {"error": f"There is no tool called {name}"}
+    try:
+        return tools[name](**args)
+    except Exception as e:
+        return {"error": str(e)}
+
+
+def ask(question, model, tools=TOOLS, seed=1, max_steps=6, client=None):
+    """Answer one question. `tools` can be swapped, which is how faults get injected later."""
+    client = client or ollama.Client(timeout=300)
+    settings = {"model": model, "options": {"num_ctx": 8192, "temperature": 0.3, "seed": seed}}
+    if model.startswith("qwen3"):
+        settings["think"] = False
+
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": question}]
+    calls = []
+    start = time.time()
+
+    def result(outcome, reply=None):
+        return {
+            "outcome": outcome,  # "replied", "step_limit" or "invalid_reply"
+            "reply": reply.model_dump() if reply else None,
+            "calls": calls,
+            "seconds": round(time.time() - start, 2),
+        }
+
+    for _ in range(max_steps):
+        # The model always sees the descriptions of the real tools, even when a faulty copy runs.
+        message = client.chat(messages=messages, tools=list(TOOLS.values()), **settings).message
+        messages.append(message)
+        if not message.tool_calls:
+            break
+        for call in message.tool_calls:
+            name, args = call.function.name, dict(call.function.arguments)
+            output = run_tool(tools, name, args)
+            calls.append({"tool": name, "args": args, "output": output})
+            messages.append({"role": "tool", "tool_name": name, "content": json.dumps(output)})
+    else:
+        return result("step_limit")
+
+    messages.append({"role": "user", "content": FINAL_PROMPT})
+    final = client.chat(messages=messages, format=Reply.model_json_schema(), **settings).message
+    try:
+        return result("replied", Reply.model_validate_json(final.content))
+    except ValidationError:
+        return result("invalid_reply")

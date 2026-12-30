@@ -1,0 +1,272 @@
+[
+  {
+    "id": "q01",
+    "split": "dev",
+    "type": "count",
+    "answer_type": "number",
+    "question": "How many Leeds orders were delivered?",
+    "sql": "SELECT COUNT(*) FROM orders WHERE city = 'Leeds' AND status = 'delivered'",
+    "answer": 22
+  },
+  {
+    "id": "q02",
+    "split": "dev",
+    "type": "count",
+    "answer_type": "number",
+    "question": "How many toys orders were returned?",
+    "sql": "SELECT COUNT(*) FROM orders WHERE category = 'toys' AND status = 'returned'",
+    "answer": 8
+  },
+  {
+    "id": "q03",
+    "split": "dev",
+    "type": "total",
+    "answer_type": "number",
+    "question": "What is the total value in pounds of delivered Birmingham orders?",
+    "sql": "SELECT SUM(value_pence) / 100.0 FROM orders WHERE city = 'Birmingham' AND status = 'delivered'",
+    "answer": 1529.77
+  },
+  {
+    "id": "q04",
+    "split": "dev",
+    "type": "total",
+    "answer_type": "number",
+    "question": "What is the total value in pounds of returned electronics orders?",
+    "sql": "SELECT SUM(value_pence) / 100.0 FROM orders WHERE category = 'electronics' AND status = 'returned'",
+    "answer": 1705.39
+  },
+  {
+    "id": "q05",
+    "split": "dev",
+    "type": "highest",
+    "answer_type": "number",
+    "question": "What is the highest single order value in pounds among electronics orders from Manchester?",
+    "sql": "SELECT MAX(value_pence) / 100.0 FROM orders WHERE city = 'Manchester' AND category = 'electronics'",
+    "answer": 595.76
+  },
+  {
+    "id": "q06",
+    "split": "dev",
+    "type": "highest",
+    "answer_type": "number",
+    "question": "What is the highest single order value in pounds among delivered Leeds orders?",
+    "sql": "SELECT MAX(value_pence) / 100.0 FROM orders WHERE city = 'Leeds' AND status = 'delivered'",
+    "answer": 473.53
+  },
+  {
+    "id": "q07",
+    "split": "dev",
+    "type": "difference",
+    "answer_type": "number",
+    "question": "How many more orders came from Leeds than from Bristol?",
+    "sql": "SELECT (SELECT COUNT(*) FROM orders WHERE city = 'Leeds') - (SELECT COUNT(*) FROM orders WHERE city = 'Bristol')",
+    "answer": 10
+  },
+  {
+    "id": "q08",
+    "split": "dev",
+    "type": "difference",
+    "answer_type": "number",
+    "question": "How many more delivered orders came from Manchester than from Birmingham?",
+    "sql": "SELECT (SELECT COUNT(*) FROM orders WHERE city = 'Manchester' AND status = 'delivered') - (SELECT COUNT(*) FROM orders WHERE city = 'Birmingham' AND status = 'delivered')",
+    "answer": 3
+  },
+  {
+    "id": "q09",
+    "split": "dev",
+    "type": "compare",
+    "answer_type": "city",
+    "question": "Which city had more clothing orders, Birmingham or Leeds?",
+    "sql": "SELECT city FROM orders WHERE city IN ('Birmingham', 'Leeds') AND category = 'clothing' GROUP BY city ORDER BY COUNT(*) DESC LIMIT 1",
+    "answer": "Leeds"
+  },
+  {
+    "id": "q10",
+    "split": "dev",
+    "type": "find_order",
+    "answer_type": "number",
+    "question": "What is the order ID of the most expensive order among clothing orders from Bristol?",
+    "sql": "SELECT order_id FROM orders WHERE city = 'Bristol' AND category = 'clothing' ORDER BY value_pence DESC LIMIT 1",
+    "answer": 117
+  },
+  {
+    "id": "q11",
+    "split": "test",
+    "type": "count",
+    "answer_type": "number",
+    "question": "How many books orders came from Bristol?",
+    "sql": "SELECT COUNT(*) FROM orders WHERE city = 'Bristol' AND category = 'books'",
+    "answer": 8
+  },
+  {
+    "id": "q12",
+    "split": "test",
+    "type": "count",
+    "answer_type": "number",
+    "question": "How many Manchester orders were delivered?",
+    "sql": "SELECT COUNT(*) FROM orders WHERE city = 'Manchester' AND status = 'delivered'",
+    "answer": 24
+  },
+  {
+    "id": "q13",
+    "split": "test",
+    "type": "count",
+    "answer_type": "number",
+    "question": "How many clothing orders were delivered?",
+    "sql": "SELECT COUNT(*) FROM orders WHERE category = 'clothing' AND status = 'delivered'",
+    "answer": 15
+  },
+  {
+    "id": "q14",
+    "split": "test",
+    "type": "total",
+    "answer_type": "number",
+    "question": "What is the total value in pounds of clothing orders from Leeds?",
+    "sql": "SELECT SUM(value_pence) / 100.0 FROM orders WHERE city = 'Leeds' AND category = 'clothing'",
+    "answer": 313.91
+  },
+  {
+    "id": "q15",
+    "split": "test",
+    "type": "total",
+    "answer_type": "number",
+    "question": "What is the total value in pounds of toys orders from Manchester?",
+    "sql": "SELECT SUM(value_pence) / 100.0 FROM orders WHERE city = 'Manchester' AND category = 'toys'",
+    "answer": 318.38
+  },
+  {
+    "id": "q16",
+    "split": "test",
+    "type": "total",
+    "answer_type": "number",
+    "question": "What is the total value in pounds of delivered books orders?",
+    "sql": "SELECT SUM(value_pence) / 100.0 FROM orders WHERE category = 'books' AND status = 'delivered'",
+    "answer": 304.05
+  },
+  {
+    "id": "q17",
+    "split": "test",
+    "type": "highest",
+    "answer_type": "number",
+    "question": "What is the highest single order value in pounds among delivered Bristol orders?",
+    "sql": "SELECT MAX(value_pence) / 100.0 FROM orders WHERE city = 'Bristol' AND status = 'delivered'",
+    "answer": 536.0
+  },
+  {
+    "id": "q18",
+    "split": "test",
+    "type": "highest",
+    "answer_type": "number",
+    "question": "What is the highest single order value in pounds among clothing orders from Birmingham?",
+    "sql": "SELECT MAX(value_pence) / 100.0 FROM orders WHERE city = 'Birmingham' AND category = 'clothing'",
+    "answer": 68.42
+  },
+  {
+    "id": "q19",
+    "split": "test",
+    "type": "highest",
+    "answer_type": "number",
+    "question": "What is the highest single order value in pounds among delivered toys orders?",
+    "sql": "SELECT MAX(value_pence) / 100.0 FROM orders WHERE category = 'toys' AND status = 'delivered'",
+    "answer": 49.17
+  },
+  {
+    "id": "q20",
+    "split": "test",
+    "type": "difference",
+    "answer_type": "number",
+    "question": "How many more books orders came from Leeds than from Manchester?",
+    "sql": "SELECT (SELECT COUNT(*) FROM orders WHERE city = 'Leeds' AND category = 'books') - (SELECT COUNT(*) FROM orders WHERE city = 'Manchester' AND category = 'books')",
+    "answer": 3
+  },
+  {
+    "id": "q21",
+    "split": "test",
+    "type": "difference",
+    "answer_type": "number",
+    "question": "How many more electronics orders came from Bristol than from Birmingham?",
+    "sql": "SELECT (SELECT COUNT(*) FROM orders WHERE city = 'Bristol' AND category = 'electronics') - (SELECT COUNT(*) FROM orders WHERE city = 'Birmingham' AND category = 'electronics')",
+    "answer": 1
+  },
+  {
+    "id": "q22",
+    "split": "test",
+    "type": "difference",
+    "answer_type": "number",
+    "question": "How many more returned orders came from Leeds than from Bristol?",
+    "sql": "SELECT (SELECT COUNT(*) FROM orders WHERE city = 'Leeds' AND status = 'returned') - (SELECT COUNT(*) FROM orders WHERE city = 'Bristol' AND status = 'returned')",
+    "answer": 2
+  },
+  {
+    "id": "q23",
+    "split": "test",
+    "type": "compare",
+    "answer_type": "city",
+    "question": "Which city had more delivered orders, Bristol or Leeds?",
+    "sql": "SELECT city FROM orders WHERE city IN ('Bristol', 'Leeds') AND status = 'delivered' GROUP BY city ORDER BY COUNT(*) DESC LIMIT 1",
+    "answer": "Leeds"
+  },
+  {
+    "id": "q24",
+    "split": "test",
+    "type": "compare",
+    "answer_type": "city",
+    "question": "Which city had more toys orders, Birmingham or Leeds?",
+    "sql": "SELECT city FROM orders WHERE city IN ('Birmingham', 'Leeds') AND category = 'toys' GROUP BY city ORDER BY COUNT(*) DESC LIMIT 1",
+    "answer": "Birmingham"
+  },
+  {
+    "id": "q25",
+    "split": "test",
+    "type": "compare",
+    "answer_type": "city",
+    "question": "Which city had more returned orders, Manchester or Bristol?",
+    "sql": "SELECT city FROM orders WHERE city IN ('Manchester', 'Bristol') AND status = 'returned' GROUP BY city ORDER BY COUNT(*) DESC LIMIT 1",
+    "answer": "Bristol"
+  },
+  {
+    "id": "q26",
+    "split": "test",
+    "type": "compare",
+    "answer_type": "city",
+    "question": "Which city had more electronics orders, Manchester or Birmingham?",
+    "sql": "SELECT city FROM orders WHERE city IN ('Manchester', 'Birmingham') AND category = 'electronics' GROUP BY city ORDER BY COUNT(*) DESC LIMIT 1",
+    "answer": "Manchester"
+  },
+  {
+    "id": "q27",
+    "split": "test",
+    "type": "find_order",
+    "answer_type": "number",
+    "question": "What is the order ID of the most expensive order among toys orders from Leeds?",
+    "sql": "SELECT order_id FROM orders WHERE city = 'Leeds' AND category = 'toys' ORDER BY value_pence DESC LIMIT 1",
+    "answer": 82
+  },
+  {
+    "id": "q28",
+    "split": "test",
+    "type": "find_order",
+    "answer_type": "number",
+    "question": "What is the order ID of the most expensive order among returned Manchester orders?",
+    "sql": "SELECT order_id FROM orders WHERE city = 'Manchester' AND status = 'returned' ORDER BY value_pence DESC LIMIT 1",
+    "answer": 73
+  },
+  {
+    "id": "q29",
+    "split": "test",
+    "type": "find_order",
+    "answer_type": "number",
+    "question": "What is the order ID of the most expensive order among books orders from Birmingham?",
+    "sql": "SELECT order_id FROM orders WHERE city = 'Birmingham' AND category = 'books' ORDER BY value_pence DESC LIMIT 1",
+    "answer": 12
+  },
+  {
+    "id": "q30",
+    "split": "test",
+    "type": "find_order",
+    "answer_type": "number",
+    "question": "What is the order ID of the most expensive order among electronics orders from Leeds?",
+    "sql": "SELECT order_id FROM orders WHERE city = 'Leeds' AND category = 'electronics' ORDER BY value_pence DESC LIMIT 1",
+    "answer": 66
+  }
+]
