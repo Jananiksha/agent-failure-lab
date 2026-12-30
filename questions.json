@@ -75,10 +75,10 @@
     "id": "q09",
     "split": "dev",
     "type": "compare",
-    "answer_type": "city",
-    "question": "Which city had more clothing orders, Birmingham or Leeds?",
-    "sql": "SELECT city FROM orders WHERE city IN ('Birmingham', 'Leeds') AND category = 'clothing' GROUP BY city ORDER BY COUNT(*) DESC LIMIT 1",
-    "answer": "Leeds"
+    "answer_type": "number",
+    "question": "Comparing Birmingham and Leeds, how many clothing orders did the city with more of them have?",
+    "sql": "SELECT MAX(n) FROM (SELECT COUNT(*) AS n FROM orders WHERE city IN ('Birmingham', 'Leeds') AND category = 'clothing' GROUP BY city)",
+    "answer": 9
   },
   {
     "id": "q10",
@@ -201,37 +201,37 @@
     "id": "q23",
     "split": "test",
     "type": "compare",
-    "answer_type": "city",
-    "question": "Which city had more delivered orders, Bristol or Leeds?",
-    "sql": "SELECT city FROM orders WHERE city IN ('Bristol', 'Leeds') AND status = 'delivered' GROUP BY city ORDER BY COUNT(*) DESC LIMIT 1",
-    "answer": "Leeds"
+    "answer_type": "number",
+    "question": "Comparing Bristol and Leeds, how many delivered orders did the city with more of them have?",
+    "sql": "SELECT MAX(n) FROM (SELECT COUNT(*) AS n FROM orders WHERE city IN ('Bristol', 'Leeds') AND status = 'delivered' GROUP BY city)",
+    "answer": 22
   },
   {
     "id": "q24",
     "split": "test",
     "type": "compare",
-    "answer_type": "city",
-    "question": "Which city had more toys orders, Birmingham or Leeds?",
-    "sql": "SELECT city FROM orders WHERE city IN ('Birmingham', 'Leeds') AND category = 'toys' GROUP BY city ORDER BY COUNT(*) DESC LIMIT 1",
-    "answer": "Birmingham"
+    "answer_type": "number",
+    "question": "Comparing Birmingham and Leeds, how many toys orders did the city with more of them have?",
+    "sql": "SELECT MAX(n) FROM (SELECT COUNT(*) AS n FROM orders WHERE city IN ('Birmingham', 'Leeds') AND category = 'toys' GROUP BY city)",
+    "answer": 12
   },
   {
     "id": "q25",
     "split": "test",
     "type": "compare",
-    "answer_type": "city",
-    "question": "Which city had more returned orders, Manchester or Bristol?",
-    "sql": "SELECT city FROM orders WHERE city IN ('Manchester', 'Bristol') AND status = 'returned' GROUP BY city ORDER BY COUNT(*) DESC LIMIT 1",
-    "answer": "Bristol"
+    "answer_type": "number",
+    "question": "Comparing Manchester and Bristol, how many returned orders did the city with more of them have?",
+    "sql": "SELECT MAX(n) FROM (SELECT COUNT(*) AS n FROM orders WHERE city IN ('Manchester', 'Bristol') AND status = 'returned' GROUP BY city)",
+    "answer": 8
   },
   {
     "id": "q26",
     "split": "test",
     "type": "compare",
-    "answer_type": "city",
-    "question": "Which city had more electronics orders, Manchester or Birmingham?",
-    "sql": "SELECT city FROM orders WHERE city IN ('Manchester', 'Birmingham') AND category = 'electronics' GROUP BY city ORDER BY COUNT(*) DESC LIMIT 1",
-    "answer": "Manchester"
+    "answer_type": "number",
+    "question": "Comparing Manchester and Birmingham, how many electronics orders did the city with more of them have?",
+    "sql": "SELECT MAX(n) FROM (SELECT COUNT(*) AS n FROM orders WHERE city IN ('Manchester', 'Birmingham') AND category = 'electronics' GROUP BY city)",
+    "answer": 10
   },
   {
     "id": "q27",
